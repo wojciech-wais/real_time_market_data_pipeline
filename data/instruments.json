@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "symbol": "AAPL",
+        "venue_symbol": "AAPL",
+        "venue": 1,
+        "tick_size": 0.01
+    },
+    {
+        "id": 2,
+        "symbol": "MSFT",
+        "venue_symbol": "MSFT",
+        "venue": 1,
+        "tick_size": 0.01
+    },
+    {
+        "id": 3,
+        "symbol": "GOOG",
+        "venue_symbol": "GOOG",
+        "venue": 1,
+        "tick_size": 0.01
+    },
+    {
+        "id": 4,
+        "symbol": "AMZN",
+        "venue_symbol": "AMZN",
+        "venue": 1,
+        "tick_size": 0.01
+    },
+    {
+        "id": 5,
+        "symbol": "TSLA",
+        "venue_symbol": "TSLA",
+        "venue": 1,
+        "tick_size": 0.01
+    }
+]

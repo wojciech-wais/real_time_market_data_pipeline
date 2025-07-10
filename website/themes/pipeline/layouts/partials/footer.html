@@ -1,0 +1,27 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <span class="logo-icon">&lt;/&gt;</span>
+        <p>Real-Time Market Data Pipeline &mdash; a high-performance C++17 system for trading data ingestion, normalization, and aggregation.</p>
+      </div>
+      <div class="footer-links">
+        <h4>Project</h4>
+        <a href="{{ "/" | relURL }}#architecture">Architecture</a>
+        <a href="{{ "/" | relURL }}#performance">Performance</a>
+        <a href="{{ "/" | relURL }}#components">Components</a>
+        <a href="{{ "/" | relURL }}#usage">Usage</a>
+      </div>
+      <div class="footer-links">
+        <h4>Resources</h4>
+        {{ with .Site.Params.github }}
+        <a href="{{ . }}" target="_blank" rel="noopener">Source Code</a>
+        <a href="{{ . }}/issues" target="_blank" rel="noopener">Issues</a>
+        {{ end }}
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; {{ now.Year }} {{ .Site.Params.author }}. Built with Hugo.</p>
+    </div>
+  </div>
+</footer>

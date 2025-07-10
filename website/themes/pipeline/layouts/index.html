@@ -1,0 +1,448 @@
+{{ define "main" }}
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">C++17 &bull; High Performance &bull; Lock-Free</div>
+      <h1>Real-Time Market<br>Data Pipeline</h1>
+      <p class="hero-subtitle">A production-grade market data ingestion, normalization, and aggregation engine built for trading systems. Processes <strong>1.7M+ events/sec</strong> with sub-microsecond latencies.</p>
+      <div class="hero-actions">
+        {{ with .Site.Params.github }}
+        <a href="{{ . }}" class="btn btn-primary" target="_blank" rel="noopener">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+        {{ end }}
+        <a href="#architecture" class="btn btn-outline">Explore Architecture</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="terminal">
+        <div class="terminal-header">
+          <span class="terminal-dot red"></span>
+          <span class="terminal-dot yellow"></span>
+          <span class="terminal-dot green"></span>
+          <span class="terminal-title">benchmark</span>
+        </div>
+        <div class="terminal-body">
+<pre><span class="t-green">$</span> ./benchmark 5000000
+
+<span class="t-cyan">=== Multi-Thread Pipeline Benchmark ===</span>
+Ingested:     <span class="t-yellow">5,000,000</span>
+Normalized:   <span class="t-yellow">5,000,000</span>
+Dropped:      <span class="t-green">0</span>
+Wall time:    <span class="t-white">3.14 s</span>
+<span class="t-green">Throughput:   1,593,775 events/sec</span>
+
+Normalization latency (ns):
+  Mean:  <span class="t-white">130</span>    p95: <span class="t-white">201</span>    p99: <span class="t-yellow">211</span>
+
+Book update latency (ns):
+  Mean:  <span class="t-white">40</span>     p95: <span class="t-white">100</span>    p99: <span class="t-yellow">120</span></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats ribbon -->
+<section class="stats-ribbon">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat">
+        <span class="stat-value" data-target="1700000">0</span>
+        <span class="stat-label">Events / Second</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-target="130" data-suffix=" ns">0</span>
+        <span class="stat-label">Avg Normalization Latency</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-target="40" data-suffix=" ns">0</span>
+        <span class="stat-label">Avg Book Update Latency</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" data-target="37">0</span>
+        <span class="stat-label">Tests Passing</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section id="architecture" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Architecture</h2>
+      <p>A two-threaded pipeline inspired by real-world feed handlers, connecting ingestion to processing via a lock-free SPSC queue.</p>
+    </div>
+    <div class="architecture-diagram">
+      <div class="arch-flow">
+        <div class="arch-thread">
+          <div class="arch-thread-label">Thread 1 &mdash; Ingestion</div>
+          <div class="arch-box arch-source">
+            <div class="arch-box-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <h4>Feed Sources</h4>
+            <p>CSV reader &amp; synthetic generator with random-walk prices and Poisson arrivals</p>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="arch-queue-label">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            <span>SPSC Queue<br><small>Lock-free, 64K slots</small></span>
+          </div>
+        </div>
+
+        <div class="arch-thread">
+          <div class="arch-thread-label">Thread 2 &mdash; Processing</div>
+          <div class="arch-processing-grid">
+            <div class="arch-box arch-norm">
+              <div class="arch-box-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <h4>Normalizer</h4>
+              <p>Symbol resolution &amp; unified event format</p>
+            </div>
+            <div class="arch-box arch-book">
+              <div class="arch-box-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </div>
+              <h4>Order Book</h4>
+              <p>L1/L2 depth with sorted levels</p>
+            </div>
+            <div class="arch-box arch-window">
+              <div class="arch-box-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <h4>Rolling Window</h4>
+              <p>4096-element ring buffers per instrument</p>
+            </div>
+            <div class="arch-box arch-ohlc">
+              <div class="arch-box-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <h4>OHLC Builder</h4>
+              <p>Configurable bar aggregation (1s, 1min)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-sink-row">
+        <div class="arch-box arch-sink">
+          <div class="arch-box-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <h4>Persistence Sinks</h4>
+          <p>Pluggable <code>IEventSink</code> interface &mdash; ships with CSV logger, designed for TimescaleDB / QuestDB</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Performance -->
+<section id="performance" class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <h2>Performance</h2>
+      <p>Benchmarked end-to-end with 5 million synthetic events across 5 instruments.</p>
+    </div>
+    <div class="perf-grid">
+      <div class="perf-card">
+        <h3>Throughput</h3>
+        <table class="perf-table">
+          <thead><tr><th>Mode</th><th>Events/sec</th></tr></thead>
+          <tbody>
+            <tr><td>Single-threaded</td><td><strong>1.43M</strong></td></tr>
+            <tr><td>Pipeline (2 threads)</td><td><strong>1.70M</strong></td></tr>
+          </tbody>
+        </table>
+        <p class="perf-note">3.4x above the 500K/sec target</p>
+      </div>
+      <div class="perf-card">
+        <h3>Normalization Latency</h3>
+        <table class="perf-table">
+          <thead><tr><th>Percentile</th><th>Latency</th></tr></thead>
+          <tbody>
+            <tr><td>p50</td><td>130 ns</td></tr>
+            <tr><td>p95</td><td>201 ns</td></tr>
+            <tr><td>p99</td><td>211 ns</td></tr>
+          </tbody>
+        </table>
+        <p class="perf-note">Raw &rarr; NormalizedEvent conversion</p>
+      </div>
+      <div class="perf-card">
+        <h3>Book Update Latency</h3>
+        <table class="perf-table">
+          <thead><tr><th>Percentile</th><th>Latency</th></tr></thead>
+          <tbody>
+            <tr><td>p50</td><td>30 ns</td></tr>
+            <tr><td>p95</td><td>100 ns</td></tr>
+            <tr><td>p99</td><td>120 ns</td></tr>
+          </tbody>
+        </table>
+        <p class="perf-note">NormalizedEvent &rarr; OrderBook snapshot</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Components -->
+<section id="components" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Components</h2>
+      <p>Modular, testable components with clean interfaces.</p>
+    </div>
+    <div class="components-grid">
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </span>
+          <h3>Feed Adapters</h3>
+        </div>
+        <p>Pluggable <code>IFeedSource</code> interface with two implementations: <code>CsvFeedSource</code> for recorded data replay and <code>SyntheticFeedSource</code> generating random-walk prices with Poisson inter-arrival times.</p>
+        <div class="component-files">
+          <code>include/feed/feed_source.hpp</code>
+          <code>include/feed/csv_feed_source.hpp</code>
+          <code>include/feed/synthetic_feed_source.hpp</code>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </span>
+          <h3>Normalizer</h3>
+        </div>
+        <p>Transforms raw feed payloads (CSV-encoded strings) into typed <code>TradeEvent</code>, <code>L1QuoteEvent</code>, or <code>L2UpdateEvent</code> structs. Uses <code>SymbolMapper</code> to resolve venue-specific symbols to canonical instrument IDs.</p>
+        <div class="component-files">
+          <code>include/normalize/normalizer.hpp</code>
+          <code>include/config/symbol_mapper.hpp</code>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          </span>
+          <h3>Order Book Builder</h3>
+        </div>
+        <p>Maintains per-instrument, per-venue order book snapshots from L1 quotes and L2 depth updates. Bids sorted descending, asks ascending. Levels are automatically removed when size drops to zero, with a configurable depth cap (default 20 levels).</p>
+        <div class="component-files">
+          <code>include/book/order_book_builder.hpp</code>
+          <code>include/book/order_book_snapshot.hpp</code>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <h3>Rolling Window Store</h3>
+        </div>
+        <p>Stores the most recent 4096 trades and quotes per instrument in fixed-capacity <code>CircularBuffer</code> ring buffers. Provides O(1) push and random access for strategy consumption.</p>
+        <div class="component-files">
+          <code>include/window/circular_buffer.hpp</code>
+          <code>include/window/rolling_window_store.hpp</code>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </span>
+          <h3>OHLC Aggregator</h3>
+        </div>
+        <p>Aggregates trade events into Open-High-Low-Close bars with configurable duration. Supports multiple concurrent bar sizes (e.g., 1-second and 1-minute simultaneously). Bars are flushed when a new period begins or at stream end.</p>
+        <div class="component-files">
+          <code>include/ohlc/ohlc_builder.hpp</code>
+        </div>
+      </div>
+
+      <div class="component-card">
+        <div class="component-header">
+          <span class="component-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <h3>SPSC Queue</h3>
+        </div>
+        <p>Lock-free, single-producer single-consumer bounded queue using atomic head/tail indices with cache-line padding. Power-of-two capacity (64K slots) with memory-order optimized operations for minimal contention.</p>
+        <div class="component-files">
+          <code>include/core/spsc_queue.hpp</code>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Data model -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <h2>Data Model</h2>
+      <p>Unified event types flow through the entire pipeline.</p>
+    </div>
+    <div class="code-showcase">
+      <div class="code-block">
+        <div class="code-block-header">core/events.hpp &mdash; Normalized Events</div>
+<pre><code class="language-cpp">struct TradeEvent {
+    InstrumentId id;
+    VenueId      venue;
+    double       price;
+    double       quantity;
+    Timestamp    ts;       // nanoseconds since epoch
+};
+
+struct L1QuoteEvent {
+    InstrumentId id;
+    VenueId      venue;
+    double       best_bid, best_ask;
+    double       best_bid_size, best_ask_size;
+    Timestamp    ts;
+};
+
+struct L2UpdateEvent {
+    InstrumentId id;
+    VenueId      venue;
+    bool         is_bid;
+    double       price;
+    double       size;     // 0 = remove level
+    Timestamp    ts;
+};</code></pre>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header">book/order_book_snapshot.hpp</div>
+<pre><code class="language-cpp">struct OrderBookSnapshot {
+    InstrumentId id;
+    VenueId      venue;
+    std::vector&lt;BookLevel&gt; bids; // sorted desc
+    std::vector&lt;BookLevel&gt; asks; // sorted asc
+    Timestamp    ts;
+
+    double best_bid() const;
+    double best_ask() const;
+    double mid_price() const;
+    double spread() const;
+};</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Usage -->
+<section id="usage" class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Getting Started</h2>
+      <p>Build and run in minutes with CMake.</p>
+    </div>
+    <div class="usage-grid">
+      <div class="usage-step">
+        <div class="step-number">1</div>
+        <h3>Build</h3>
+<pre><code>mkdir build && cd build
+cmake ..
+cmake --build . -j$(nproc)</code></pre>
+      </div>
+      <div class="usage-step">
+        <div class="step-number">2</div>
+        <h3>Run with synthetic data</h3>
+<pre><code>./market_data_pipeline \
+    --synthetic 5000000 \
+    --ohlc-1s --ohlc-1m</code></pre>
+      </div>
+      <div class="usage-step">
+        <div class="step-number">3</div>
+        <h3>Run with CSV data &amp; logging</h3>
+<pre><code>./market_data_pipeline \
+    --csv ../data/sample_ticks.csv \
+    --log output.csv \
+    --ohlc-1s --ohlc-log bars.csv</code></pre>
+      </div>
+      <div class="usage-step">
+        <div class="step-number">4</div>
+        <h3>Benchmark</h3>
+<pre><code>./benchmark 10000000</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tests -->
+<section class="section section-dark">
+  <div class="container">
+    <div class="section-header">
+      <h2>Test Coverage</h2>
+      <p>37 tests across 8 test suites ensure correctness at every layer.</p>
+    </div>
+    <div class="tests-grid">
+      <div class="test-suite">
+        <h4>Unit Tests <span class="test-count">32</span></h4>
+        <ul>
+          <li>SymbolMapper &mdash; resolution, unknown symbols, instrument lookup</li>
+          <li>Normalizer &mdash; trades, quotes, book updates, payload validation</li>
+          <li>CircularBuffer &mdash; push, overflow, wraparound, clear</li>
+          <li>OrderBookBuilder &mdash; L1/L2, level removal, updates, sorting</li>
+          <li>RollingWindowStore &mdash; trades, quotes, overflow, L2 filtering</li>
+          <li>OHLCBuilder &mdash; single bar, multiple bars, multi-instrument</li>
+          <li>SPSCQueue &mdash; push/pop, full, wraparound, concurrent stress test</li>
+        </ul>
+      </div>
+      <div class="test-suite">
+        <h4>Integration Tests <span class="test-count">5</span></h4>
+        <ul>
+          <li>End-to-end synthetic pipeline</li>
+          <li>CSV sink file output verification</li>
+          <li>Book builder population through pipeline</li>
+          <li>Window store population through pipeline</li>
+          <li>Multiple feed sources ingestion</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Project structure -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2>Project Structure</h2>
+    </div>
+    <div class="tree-block">
+<pre>
+market_data_pipeline/
+├── CMakeLists.txt
+├── include/
+│   ├── config/          <span class="t-dim"># InstrumentConfig, SymbolMapper</span>
+│   ├── core/            <span class="t-dim"># types, events, spsc_queue</span>
+│   ├── feed/            <span class="t-dim"># IFeedSource, CsvFeed, SyntheticFeed</span>
+│   ├── normalize/       <span class="t-dim"># Normalizer</span>
+│   ├── book/            <span class="t-dim"># OrderBookSnapshot, OrderBookBuilder</span>
+│   ├── window/          <span class="t-dim"># CircularBuffer, RollingWindowStore</span>
+│   ├── ohlc/            <span class="t-dim"># OHLCBuilder</span>
+│   ├── sink/            <span class="t-dim"># IEventSink, CsvEventSink</span>
+│   └── pipeline/        <span class="t-dim"># Pipeline orchestrator</span>
+├── src/                 <span class="t-dim"># Implementation + main + benchmark</span>
+├── tests/
+│   ├── unit/            <span class="t-dim"># 32 unit tests</span>
+│   └── integration/     <span class="t-dim"># 5 integration tests</span>
+└── data/                <span class="t-dim"># Sample CSV data, instrument config</span>
+</pre>
+    </div>
+  </div>
+</section>
+
+{{ end }}

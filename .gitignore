@@ -14,3 +14,7 @@ CMakeUserPresets.json
 *.swo
 *~
 /tmp/
+
+# Hugo
+website/public/
+website/resources/

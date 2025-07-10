@@ -1,0 +1,18 @@
+baseURL = '/'
+languageCode = 'en-us'
+title = 'Real-Time Market Data Pipeline'
+theme = 'pipeline'
+
+[params]
+  description = 'A high-performance C++17 market data pipeline for trading systems'
+  author = 'Wojciech Wais'
+  github = 'https://github.com/wojciech-wais/real-time-market-data-pipeline'
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    style = 'monokai'
+    lineNos = false
+    guessSyntax = true

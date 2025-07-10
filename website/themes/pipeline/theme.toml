@@ -1,0 +1,8 @@
+name = "pipeline"
+license = "MIT"
+licenselink = ""
+description = "Custom theme for the Real-Time Market Data Pipeline portfolio"
+min_version = "0.80.0"
+
+[author]
+  name = "Wojciech Wais"
